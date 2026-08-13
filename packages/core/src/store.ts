@@ -1596,7 +1596,16 @@ export class TaskStore extends EventEmitter<TaskStoreEvents> {
     return clearWorkflowRunStepInstancesAsyncImpl(this, taskId, keepRunId);
   }
   async listTaskRecommendations(options?: { completeColumns?: ReadonlySet<string>; limit?: number; offset?: number }): Promise<import("./types.js").TaskRecommendationListPage> {
-    return listTaskRecommendationsImpl(this, options);
+    /*
+    FNXC:LaneWiring 2026-08-13-21:56:
+    Name `completeColumns` in the forwarded bag. The lane-wiring census cannot see through a
+    bare `options` identifier, so `listTaskRecommendationsImpl(this, options)` counted as a
+    new unwired site after FN-9022 landed on main and blocked every later PR's Lint job.
+    */
+    return listTaskRecommendationsImpl(this, {
+      ...options,
+      completeColumns: options?.completeColumns,
+    });
   }
   async listTasksForGithubTrackingReconcile(options?: { offset?: number; limit?: number }): Promise<{ tasks: Task[]; hasMore: boolean }> {
     return listTasksForGithubTrackingReconcileImpl(this, options);
